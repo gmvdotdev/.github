@@ -1,0 +1,60 @@
+name: Report a Factual, Pricing, Permission, or Install Correction
+description: Request a factual update to a listing on gmv.dev or in gmvdotdev repositories (pricing, permissions, transport/install, or broken links).
+title: "[Correction] "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Found outdated pricing, inaccurate permission flags, a broken URL, or an incorrect install/transport command? Let us know with a verifiable source URL.
+
+        > **Private Security Issues:** Do **not** post undisclosed security vulnerabilities in public issues. Email `hello@gmv.dev` directly (or open a private GitHub Security Advisory on the affected repository).
+
+  - type: input
+    id: target_name
+    attributes:
+      label: Listing / Project Name
+      placeholder: "e.g., Acme Commerce MCP"
+    validations:
+      required: true
+
+  - type: input
+    id: target_url
+    attributes:
+      label: GMV Page or GitHub File URL
+      description: Link to the page on gmv.dev or file in gmvdotdev that needs updating.
+      placeholder: "https://gmv.dev/tools/example-slug"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: correction_type
+    attributes:
+      label: What Needs Correction?
+      options:
+        - Pricing or free tier details
+        - Permissions (read-only vs write access)
+        - Transport, endpoint, or install command
+        - Supported platforms or compatibility
+        - Broken link, redirect, or archived/deprecated project
+        - Other factual correction
+    validations:
+      required: true
+
+  - type: input
+    id: evidence_url
+    attributes:
+      label: Official Source / Evidence URL
+      description: Link to the public pricing page, changelog, release note, or official documentation confirming the update.
+      placeholder: "https://example.com/pricing"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Correction Details
+      description: Describe what is currently shown and what it should be updated to.
+      placeholder: "Current listing says $19/mo starter plan; official pricing page now lists $29/mo Starter and removes the free tier."
+    validations:
+      required: true
