@@ -1,0 +1,117 @@
+name: Submit an E-Commerce AI Tool, MCP Server, or Agent Skill
+description: Propose a verified e-commerce AI tool, MCP server, or Agent Skill for listing in awesome-ecommerce-ai and review for gmv.dev ($0, no affiliate links).
+title: "[Submit] "
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit an e-commerce AI tool, MCP server, or Agent Skill (`SKILL.md`) for review.
+        - **100% free ($0)** — no reciprocal badge, GitHub star, or backlink required.
+        - **Zero affiliate links** — use clean canonical `https://` URLs with no `utm_*` or referral parameters.
+        - Prefer submitting a Pull Request directly? See [gmvdotdev/awesome-ecommerce-ai](https://github.com/gmvdotdev/awesome-ecommerce-ai) or use the web form at [gmv.dev/submit](https://gmv.dev/submit).
+
+  - type: input
+    id: name
+    attributes:
+      label: Tool / MCP Server / Skill Name
+      description: Official product or project name.
+      placeholder: "e.g., Shopify Storefront MCP"
+    validations:
+      required: true
+
+  - type: input
+    id: official_url
+    attributes:
+      label: Official URL
+      description: Canonical https:// homepage or documentation URL (no affiliate or UTM parameters).
+      placeholder: "https://example.com/docs/mcp"
+    validations:
+      required: true
+
+  - type: input
+    id: repo_url
+    attributes:
+      label: Repository URL (if open source)
+      description: Public GitHub, GitLab, or source repository URL (leave blank if closed-source SaaS).
+      placeholder: "https://github.com/org/repo"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      description: Choose the closest primary category.
+      options:
+        - MCP Server
+        - Agent Skill
+        - Shopify / Store App
+        - SaaS / API
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Supported Platforms
+      description: Select every store platform with verified, documented support.
+      options:
+        - label: Shopify
+        - label: WooCommerce
+        - label: Amazon
+        - label: Etsy
+        - label: TikTok Shop
+        - label: Payments / Commerce APIs (Stripe, PayPal, Square, Adyen, Medusa, etc.)
+        - label: Platform-agnostic / Offline local utility
+
+  - type: textarea
+    id: transport_install
+    attributes:
+      label: Verified Transport / Install Method
+      description: |
+        Specify the real transport (e.g., Remote Streamable HTTP URL, Local stdio command, npm/PyPI/Docker package, or Shopify App Store URL).
+        IMPORTANT: Must be real and verifiable in official docs or package registries — NEVER fabricate `npx -y` commands.
+      placeholder: "Remote Streamable HTTP: https://mcp.example.com/mcp (OAuth 2.1) — docs: https://docs.example.com/mcp"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: permissions
+    attributes:
+      label: Permissions
+      description: Honest permission scope against live store, order, customer, ad, or payment data.
+      options:
+        - Read-only
+        - Read & write (approval-gated)
+        - Read & write
+    validations:
+      required: true
+
+  - type: textarea
+    id: pricing
+    attributes:
+      label: Pricing (Exact Public Tiers)
+      description: State license (e.g., MIT / Apache-2.0 / Free) or exact public pricing tiers with a link to the public pricing page.
+      placeholder: "Free open-source (MIT) — or Free tier (100 req/mo); Pro $29/mo (https://example.com/pricing)"
+    validations:
+      required: true
+
+  - type: input
+    id: description
+    attributes:
+      label: Honest 1-Sentence Description
+      description: Factual, concise summary (<= 160 characters, no marketing hype or superlatives).
+      placeholder: "Read-only MCP server for auditing Shopify Liquid templates and Product JSON-LD locally."
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Verification Checklist
+      options:
+        - label: All URLs are clean canonical https:// links with zero affiliate, referral, or UTM parameters.
+          required: true
+        - label: The transport/install method, permissions, and pricing above are accurate and publicly verifiable.
+          required: true
