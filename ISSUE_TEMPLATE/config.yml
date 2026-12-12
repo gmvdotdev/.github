@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Submit via Pull Request (awesome-ecommerce-ai)
+    url: https://github.com/gmvdotdev/awesome-ecommerce-ai
+    about: Open a PR directly to the curated E-Commerce AI, MCP & Agent Skills list (synced for review with gmv.dev).
+  - name: Submit via Web Form (gmv.dev/submit)
+    url: https://gmv.dev/submit
+    about: Submit an e-commerce AI tool, MCP server, or Agent Skill on gmv.dev ($0, no account or badge required).
+  - name: E-Commerce AI Ecosystem Changelog
+    url: https://gmv.dev/changelog
+    about: Track verified pricing shifts, new MCP releases, and ecosystem updates on GMV.
