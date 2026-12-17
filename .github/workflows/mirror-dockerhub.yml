@@ -1,0 +1,114 @@
+name: Mirror GMV MCP Images & Docs to Docker Hub
+
+on:
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install crane (OCI registry-to-registry mirror)
+        run: |
+          VERSION=$(curl -fsSL https://api.github.com/repos/google/go-containerregistry/releases/latest | jq -r .tag_name)
+          curl -fsSL "https://github.com/google/go-containerregistry/releases/download/${VERSION}/go-containerregistry_Linux_x86_64.tar.gz" | tar -xz crane
+          sudo mv crane /usr/local/bin/crane
+          crane version
+
+      - name: Authenticate to Docker Hub (gmvdotdev)
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s' "$DOCKERHUB_TOKEN" | crane auth login index.docker.io -u gmvdotdev --password-stdin
+
+      - name: Mirror all 10 multi-arch GMV MCP images (1.0.0 + latest)
+        run: |
+          REPOS=(
+            "ecommerce-toolkit-mcp"
+            "ecommerce-profit-mcp"
+            "storefront-cro-mcp"
+            "chargeback-dispute-mcp"
+            "google-shopping-feed-mcp"
+            "marketplace-listing-mcp"
+            "shopify-ucp-commerce-mcp"
+            "pricing-inventory-ops-mcp"
+            "email-lifecycle-klaviyo-mcp"
+            "returns-fraud-ops-mcp"
+          )
+          for repo in "${REPOS[@]}"; do
+            echo "=== Mirroring gmvdotdev/${repo} ==="
+            crane copy "ghcr.io/gmvdotdev/${repo}:1.0.0" "index.docker.io/gmvdotdev/${repo}:1.0.0"
+            crane copy "ghcr.io/gmvdotdev/${repo}:1.0.0" "index.docker.io/gmvdotdev/${repo}:latest"
+          done
+
+      - name: Sync Docker Hub descriptions and READMEs from official GitHub repos
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+
+          token = os.environ["DOCKERHUB_TOKEN"]
+          login_req = urllib.request.Request(
+              "https://hub.docker.com/v2/users/login",
+              data=json.dumps({"username": "gmvdotdev", "password": token}).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          jwt = json.loads(urllib.request.urlopen(login_req, timeout=20).read())["token"]
+
+          # Best-effort user profile metadata
+          try:
+              prof_req = urllib.request.Request(
+                  "https://hub.docker.com/v2/users/gmvdotdev/",
+                  data=json.dumps({
+                      "full_name": "GMV",
+                      "company": "GMV (gmv.dev)",
+                      "profile_url": "https://gmv.dev",
+                  }).encode(),
+                  headers={"Authorization": f"JWT {jwt}", "Content-Type": "application/json"},
+                  method="PATCH",
+              )
+              urllib.request.urlopen(prof_req, timeout=15)
+              print("Updated Docker Hub profile URL -> https://gmv.dev")
+          except Exception as e:
+              print("Profile PATCH skipped (non-fatal):", e)
+
+          REPOS = [
+              ("ecommerce-toolkit-mcp", "Offline MIT MCP server: GTIN, Product JSON-LD, Shopping Feed QA, ABC inventory & ad safe zones.", "https://gmv.dev/tools/gmv-ecommerce-toolkit-mcp"),
+              ("ecommerce-profit-mcp", "Offline MIT MCP server: exact BigInt unit economics, Amazon FBA fees, ROAS/CPA & RFM cohorts.", "https://gmv.dev/tools/gmv-ecommerce-profit-mcp"),
+              ("storefront-cro-mcp", "Offline MIT MCP server: Shopify Liquid, PDP CRO, Klaviyo 102KB HTML, robots/SEO & GMC policy QA.", "https://gmv.dev/tools/gmv-storefront-cro-mcp"),
+              ("chargeback-dispute-mcp", "Offline MIT MCP server: Visa/MC/Amex CE 3.0 evidence scoring, BigInt VAMP risk & dispute ROI.", "https://gmv.dev/tools/gmv-chargeback-dispute-mcp"),
+              ("google-shopping-feed-mcp", "Offline MIT MCP server: Google Merchant Center CSV/XML feed QA, GS1 GTIN & tROAS math.", "https://gmv.dev/tools/gmv-google-shopping-feed-mcp"),
+              ("marketplace-listing-mcp", "Offline MIT MCP server: Amazon 249B UTF-8 backend keywords, FDA/EPA claims & review VOC.", "https://gmv.dev/tools/gmv-marketplace-listing-mcp"),
+              ("shopify-ucp-commerce-mcp", "Offline MIT MCP server: Shopify /api/ucp/mcp linting, agentic checkout, JSON-LD & llms.txt.", "https://gmv.dev/tools/gmv-shopify-ucp-commerce-mcp"),
+              ("pricing-inventory-ops-mcp", "Offline MIT MCP server: BigInt tariff landed cost, promo margin floors, EOQ & deadstock.", "https://gmv.dev/tools/gmv-pricing-inventory-ops-mcp"),
+              ("email-lifecycle-klaviyo-mcp", "Offline MIT MCP server: Klaviyo 102KB clip/dark-mode HTML, SPF/DKIM/DMARC & RFM cohorts.", "https://gmv.dev/tools/gmv-email-lifecycle-klaviyo-mcp"),
+              ("returns-fraud-ops-mcp", "Offline MIT MCP server: BigInt return & bracketing margins, exchange LTV & ReturnPolicy JSON-LD.", "https://gmv.dev/tools/gmv-returns-fraud-ops-mcp"),
+          ]
+
+          for repo, short_desc, gmv_url in REPOS:
+              raw_url = f"https://raw.githubusercontent.com/gmvdotdev/{repo}/main/README.md"
+              raw_readme = urllib.request.urlopen(raw_url, timeout=20).read().decode("utf-8", errors="ignore")
+              header = (
+                  f"> **Official Mirror** of [`gmvdotdev/{repo}`](https://github.com/gmvdotdev/{repo}) by **[GMV](https://gmv.dev)** · "
+                  f"[Tool Docs & Verified Traces]({gmv_url}) · "
+                  f"[All E-Commerce MCP Servers](https://gmv.dev/mcps) · "
+                  f"[Free Browser Calculators](https://gmv.dev/free-tools)\n\n"
+                  f"### Quick Run (Zero-Network Offline Container)\n\n"
+                  f"```bash\n"
+                  f"docker run --rm -i --network=none gmvdotdev/{repo}:1.0.0\n"
+                  f"```\n\n---\n\n"
+              )
+              full_desc = (header + raw_readme)[:24000]
+              patch_req = urllib.request.Request(
+                  f"https://hub.docker.com/v2/repositories/gmvdotdev/{repo}/",
+                  data=json.dumps({
+                      "description": short_desc[:100],
+                      "full_description": full_desc,
+                  }).encode(),
+                  headers={"Authorization": f"JWT {jwt}", "Content-Type": "application/json"},
+                  method="PATCH",
+              )
+              with urllib.request.urlopen(patch_req, timeout=20) as resp:
+                  print(f"README SYNC OK: gmvdotdev/{repo} (HTTP {resp.status}, {len(full_desc)} chars)")
+          PY
